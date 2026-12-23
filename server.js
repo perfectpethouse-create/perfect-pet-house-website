@@ -36,6 +36,9 @@ function serveByDevice(req, res) {
   res.sendFile(path.join(PUBLIC, useApp ? 'app.html' : 'index.html'));
 }
 
+// ตัวหาข่าวของแอปหลังร้าน (ต้องมาก่อน fallback ด้านล่าง)
+app.use('/api/pet-news', require('./pet-news'));
+
 // หน้าแรก "/" เลือกตามอุปกรณ์ (ต้องมาก่อน static ไม่งั้น static จะเสิร์ฟ index.html อัตโนมัติ)
 app.get('/', serveByDevice);
 
