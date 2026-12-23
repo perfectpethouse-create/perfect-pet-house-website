@@ -1318,7 +1318,7 @@ window.PPHQR=(function(){
 
   // ── STEP 3: ปุ่มช่วงเวลา + เช็คคิวจริง ──
   function slotHours(){
-    var s=state.service,start=10,end=19,label='อาบน้ำตัดขน 10:00–19:00 น.',slots=null;
+    var s=state.service,start=10,end=18,label='อาบน้ำตัดขน 10:00–18:00 น.',slots=null;
     if(isStaySvc()&&!/อาบ/.test(s)){start=9;end=18;label='เช็คอิน 9:00–18:00 น. · เช็คเอาท์ก่อน 14:00 น.';}
     else if(/Day Care/.test(s)){start=9;end=18;label='Day Care 9:00–18:00 น.';}
     else if(/อาบน้ำ/.test(s)&&/ฝาก/.test(s)){start=10;end=18;label='ฝากเลี้ยง+อาบน้ำ 10:00–18:00 น.';}

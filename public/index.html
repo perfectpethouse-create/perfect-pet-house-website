@@ -1437,7 +1437,7 @@
     var form = document.getElementById('bookingForm');
     if(!form) return;
 
-    // เติมช่วงเวลาตามบริการ (โรงแรม 9-18, อาบน้ำตัดขน 10-19, อื่นๆ 9-19)
+    // เติมช่วงเวลาตามบริการ (โรงแรม 9-18, อาบน้ำตัดขน 10-18, อื่นๆ 9-19)
     var timeSel = document.getElementById('bkTime');
     var serviceSel = document.getElementById('bkService');
     var timeNote = document.getElementById('bkTimeNote');
@@ -1446,7 +1446,7 @@
       var s = serviceSel ? serviceSel.value : '';
       var start = 9, end = 19, label = 'ร้านเปิด 9:00–19:00 น.';
       if(s.indexOf('ฝากเลี้ยง') === 0 || s.indexOf('Day Care') === 0){ start = 9; end = 18; label = 'บริการโรงแรม รับเข้า 9:00–18:00 น.'; }
-      else if(s.indexOf('อาบน้ำ') === 0){ start = 10; end = 19; label = 'บริการอาบน้ำตัดขน 10:00–19:00 น.'; }
+      else if(s.indexOf('อาบน้ำ') === 0){ start = 10; end = 18; label = 'บริการอาบน้ำตัดขน 10:00–18:00 น.'; }
       else if(s.indexOf('ฝากเลี้ยง + อาบน้ำ') > -1){ start = 10; end = 18; label = 'ฝากเลี้ยง+อาบน้ำตัดขน 10:00–18:00 น.'; }
       var cur = timeSel.value;
       timeSel.innerHTML = '<option value="">— ไม่ระบุ —</option>';

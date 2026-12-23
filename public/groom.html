@@ -167,9 +167,10 @@ var GAS='https://script.google.com/macros/s/AKfycbwnGROqOa9rnr4OEyLNRD-MeKxefqc0
 var LINE_OA='@perfectbkk';
 
 // ค่าสำรอง = ตารางเดียวกับ config-shop.js (หลังบ้านส่งค่าจริงมาทับใน publicAvailability)
+var LAST_SLOT='18:00'; // รอบสุดท้ายของร้าน — กันแอปรุ่นเก่าที่เปิดค้างไว้ส่งรอบดึกกลับมา
 var G = {
   capacity:1, cutLastSlot:'18:00',
-  slots:(function(){var o=[];for(var m=540;m<=1140;m+=30){var h=Math.floor(m/60);if(h===12)continue;o.push((h<10?'0':'')+h+':'+(m%60?'30':'00'));}return o;})(),
+  slots:(function(){var o=[];for(var m=540;m<=1080;m+=30){var h=Math.floor(m/60);if(h===12)continue;o.push((h<10?'0':'')+h+':'+(m%60?'30':'00'));}return o;})(),
   sizes:{
     dog:[{id:'xs',label:'XS (<2 กก.)'},{id:'s',label:'S (2-5 กก.)'},{id:'m',label:'M (5-10 กก.)'},{id:'l',label:'L (10-15 กก.)'},{id:'xl',label:'XL (15-20 กก.)'},{id:'2xl',label:'2XL (20-30 กก.)'},{id:'3xl',label:'3XL (30-40 กก.)'},{id:'4xl',label:'4XL (40-50 กก.)'},{id:'5xl',label:'5XL (>50 กก.)'}],
     cat:[{id:'xs',label:'XS (<2 กก.)'},{id:'s',label:'S (2-3 กก.)'},{id:'m',label:'M (3-5 กก.)'},{id:'l',label:'L (5-7 กก.)'},{id:'xl',label:'XL (7-9 กก.)'},{id:'2xl',label:'2XL (9-11 กก.)'},{id:'3xl',label:'3XL (11-13 กก.)'},{id:'4xl',label:'4XL (13-15 กก.)'},{id:'5xl',label:'5XL (>15 กก.)'}]
@@ -230,6 +231,7 @@ function loadData(){
   var a=fetch(FS+'/publicAvailability/main?key='+KEY).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
     var d=JSON.parse(fval(j.fields&&j.fields.json)||'null'); if(!d||!d.grooming) throw 0;
     ['capacity','cutLastSlot','slots','sizes','coats','prices','services','used'].forEach(function(k){ if(d.grooming[k]!=null) G[k]=d.grooming[k]; });
+    G.slots=G.slots.filter(function(t){return t<=LAST_SLOT;});
     LIVE=true;
   }).catch(function(){LIVE=false;});
   var b=fetch(FS+'/roomHolds?pageSize=300&key='+KEY).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
@@ -359,7 +361,7 @@ function render(){
   bar.classList.remove('hidden');
   var label=['','เลือกวันและรอบ','ถัดไป',S.sending?'กำลังส่ง…':'ส่งคำขอจองคิว'][S.step], p=price();
   bar.innerHTML='<div class="t"><small>'+esc(svcLabel(S.service))+(S.time?' · '+S.time+' น.':'')+'</small><b>'+(p?baht(p):'')+'</b></div><button class="btn" data-next'+(S.sending?' disabled':'')+'>'+label+'</button>';
-  aside.innerHTML=sumHtml()+'<button class="btn" data-next'+(S.sending?' disabled':'')+'>'+label+'</button><p class="feat" style="margin:10px 0 0">รอบ Grooming 9:00–19:00 น. (พัก 12:00–13:00)</p>';
+  aside.innerHTML=sumHtml()+'<button class="btn" data-next'+(S.sending?' disabled':'')+'>'+label+'</button><p class="feat" style="margin:10px 0 0">รอบ Grooming 9:00–18:00 น. (พัก 12:00–13:00)</p>';
 }
 
 document.addEventListener('click',function(e){
