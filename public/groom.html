@@ -167,9 +167,9 @@ var GAS='https://script.google.com/macros/s/AKfycbwnGROqOa9rnr4OEyLNRD-MeKxefqc0
 var LINE_OA='@perfectbkk';
 
 // ค่าสำรอง = ตารางเดียวกับ config-shop.js (หลังบ้านส่งค่าจริงมาทับใน publicAvailability)
-var LAST_SLOT='18:00'; // รอบสุดท้ายของร้าน — กันแอปรุ่นเก่าที่เปิดค้างไว้ส่งรอบดึกกลับมา
+var LAST_SLOT='18:00', CUT_LAST_SLOT='17:00'; // รอบสุดท้ายของร้าน — กันแอปรุ่นเก่าที่เปิดค้างไว้ส่งรอบดึกกลับมา
 var G = {
-  capacity:1, cutLastSlot:'18:00',
+  capacity:1, cutLastSlot:'17:00',
   slots:(function(){var o=[];for(var m=540;m<=1080;m+=30){var h=Math.floor(m/60);if(h===12)continue;o.push((h<10?'0':'')+h+':'+(m%60?'30':'00'));}return o;})(),
   sizes:{
     dog:[{id:'xs',label:'XS (<2 กก.)'},{id:'s',label:'S (2-5 กก.)'},{id:'m',label:'M (5-10 กก.)'},{id:'l',label:'L (10-15 กก.)'},{id:'xl',label:'XL (15-20 กก.)'},{id:'2xl',label:'2XL (20-30 กก.)'},{id:'3xl',label:'3XL (30-40 กก.)'},{id:'4xl',label:'4XL (40-50 กก.)'},{id:'5xl',label:'5XL (>50 กก.)'}],
@@ -232,6 +232,7 @@ function loadData(){
     var d=JSON.parse(fval(j.fields&&j.fields.json)||'null'); if(!d||!d.grooming) throw 0;
     ['capacity','cutLastSlot','slots','sizes','coats','prices','services','used'].forEach(function(k){ if(d.grooming[k]!=null) G[k]=d.grooming[k]; });
     G.slots=G.slots.filter(function(t){return t<=LAST_SLOT;});
+    if(G.cutLastSlot>CUT_LAST_SLOT) G.cutLastSlot=CUT_LAST_SLOT;
     LIVE=true;
   }).catch(function(){LIVE=false;});
   var b=fetch(FS+'/roomHolds?pageSize=300&key='+KEY).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
