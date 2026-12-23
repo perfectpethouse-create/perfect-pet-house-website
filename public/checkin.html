@@ -295,8 +295,10 @@
         signedOnlineAt:sv(m.signedAt),
         idPhoto:sv(m.id),
         petPhotos:{arrayValue:{values:m.pets.map(sv)}},
-        consentPdpa:{booleanValue:!!payload.consent.pdpa}
-      }})}).then(function(r){ if(!r.ok) throw new Error('inbox '+r.status); });
+        consentPdpa:{booleanValue:!!payload.consent.pdpa},
+        editOf:sv(editOf) // แก้ใบเดิม: แอปร้านรวมเข้าใบที่มี id นี้ให้เอง
+      }})}).then(function(r){ if(!r.ok) throw new Error('inbox '+r.status); return r.json().catch(function(){return {};}); }) // ใบเข้าระบบแล้ว อ่านคำตอบไม่ได้ก็ห้ามให้ส่งซ้ำ
+      .then(function(doc){ if(!editOf) sentId = String(doc.name||'').split('/').pop(); });
   }
   var LINE_URL = 'https://line.me/R/ti/p/@perfectbkk';
   var DRAFT_KEY = 'pph_checkin_draft_v1';
@@ -328,6 +330,10 @@
   var media = {id:'', pets:[], sign:'', signedAt:''};
   var MAX_PET_PHOTOS = 3;
   var sentInternal = false; // ส่งเข้าระบบร้านสำเร็จแล้ว → กดส่งซ้ำ (หลัง Apps Script ล้ม) จะไม่สร้างใบซ้ำ
+  // ── แก้ไขใบที่ส่งแล้ว ── จำใบล่าสุดไว้ในเครื่องลูกค้า (ยกเว้นเลขบัตร/รูป/ลายเซ็น) แก้ได้ถึงวันเข้าพัก
+  var SENT_KEY = 'pph_checkin_sent_v1';
+  var editOf = '';  // id ใบเดิมที่กำลังแก้ ('' = กรอกใบใหม่)
+  var sentId = '';  // id ใบที่เพิ่งส่งสำเร็จ
   function blankPet(){return {name:'',species:'',breed:'',gender:'',age:'',weight:'',microchip:'',neutered:'',
     health:'',disease:'',medication:'',vaccine:'',vaccineDate:'',flea:'',temperament:[],socialize:'',behaviors:[],
     stressTriggers:'',behaviorNote:'',meals:'',feedTime:'',amount:'',allergyFlag:'',allergyList:'',supplements:'',
@@ -394,6 +400,7 @@
 
   // ═══════ RENDERERS ═══════
   function renderIntro(){
+    var sent = loadSent();
     $('progMeta').hidden = true; $('progTrack').hidden = true; $('footnav').hidden = true;
     $('screen').innerHTML =
       '<div class="intro-hero">'+
@@ -409,9 +416,11 @@
          ['ข้อมูลปลอดภัย','ส่งตรงถึงทีมงาน Perfect Pet House เท่านั้น']
         ].map(function(p){ return '<li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>'+p[0]+'</b><span>'+p[1]+'</span></div></li>'; }).join('')+
       '</ul>'+
-      '<button class="btn-start" id="startBtn">เริ่มกรอกข้อมูล ›</button>'+
+      (sent?'<button class="btn-start" id="editSentBtn">แก้ไขใบที่ส่งแล้ว (เข้าพัก '+esc(thDate(sent.stay.checkin))+')</button>':'')+
+      '<button class="'+(sent?'btn-clear':'btn-start')+'" id="startBtn">'+(sent?'กรอกใบใหม่':'เริ่มกรอกข้อมูล ›')+'</button>'+
       (hasDraft()?'<button class="btn-clear" id="clearDraftBtn">ล้างร่างที่บันทึกไว้ แล้วเริ่มใหม่</button>':'');
     $('startBtn').onclick = function(){started=true;cur=0;render();};
+    if(sent) $('editSentBtn').onclick = function(){ startEdit(sent); };
     var cd = $('clearDraftBtn'); if(cd) cd.onclick = function(){clearDraft();location.reload();};
   }
 
@@ -421,8 +430,8 @@
       '<div class="sub">Owner Information · กรอกครั้งเดียวสำหรับน้องทุกตัว</div>'+
       field(lbl('ชื่อ-นามสกุล','Full Name'), inp('fullname',owner.fullname), {key:'fullname',req:1}) +
       field(lbl('ชื่อเล่น','Nickname'), inp('nickname',owner.nickname), {key:'nickname'}) +
-      field(lbl('เลขบัตรประชาชน / พาสปอร์ต','ID / Passport'), inp('idcard',owner.idcard,'text','เพื่อยืนยันตัวตนผู้ฝาก'),
-        {key:'idcard',req:1,hint:'🔒 เก็บเป็นความลับ ใช้ยืนยันตัวตนเจ้าของเท่านั้น'}) +
+      field(lbl('เลขบัตรประชาชน / พาสปอร์ต','ID / Passport'), inp('idcard',owner.idcard,'text',editOf?'เว้นว่าง = ใช้เลขเดิมที่ส่งไว้':'เพื่อยืนยันตัวตนผู้ฝาก'),
+        {key:'idcard',req:!editOf,hint:'🔒 เก็บเป็นความลับ ใช้ยืนยันตัวตนเจ้าของเท่านั้น'}) +
       field(lbl('เบอร์โทรศัพท์','Phone'), inp('phone',owner.phone,'tel'), {key:'phone',req:1}) +
       field(lbl('Line ID / Social Media',''), inp('line',owner.line), {key:'line'}) +
       field(lbl('อีเมล','Email'), inp('email',owner.email,'email','ไว้ส่งอีเมลยืนยันให้คุณ'), {key:'email',hint:'ถ้ากรอก จะได้รับอีเมลยืนยันการลงทะเบียน'}) +
@@ -611,7 +620,7 @@
     // owner
     h += '<div class="rev-group"><div class="rg-h">👤 เจ้าของ <button class="rev-edit" data-go="owner">แก้ไข</button></div>'+
       revRow('ชื่อ', owner.fullname+(owner.nickname?' ('+owner.nickname+')':'')) +
-      revRow('เลขบัตร', maskId(owner.idcard)) +
+      revRow('เลขบัตร', editOf&&!owner.idcard ? 'ใช้เลขเดิม' : maskId(owner.idcard)) +
       revRow('โทร', owner.phone+(owner.line?' · '+owner.line:'')) +
       (owner.email?revRow('อีเมล', owner.email):'') +
       revRow('ฉุกเฉิน', owner.emgName+' · '+owner.emgPhone) + '</div>';
@@ -643,9 +652,13 @@
     h += media.sign
       ? '<div class="rev-sig"><img src="'+media.sign+'" alt="ลายเซ็น"><small>ยอมรับกฎระเบียบแล้ว<br>เซ็น '+esc(thDateTime(media.signedAt))+'</small></div>'
       : '';
-    if(!media.id || !media.pets.length || !media.sign) h += '<p class="rev-miss">ยังแนบรูป/เซ็นไม่ครบ — กด "ส่งข้อมูล" ระบบจะพาไปขั้นที่ยังขาด</p>';
+    if(editOf){
+      h += '<p style="font-size:13px;color:var(--brown-soft);margin-top:8px;">'+(media.id||media.pets.length?'รูปที่แนบใหม่จะแทนรูปเดิม':'ใช้รูปบัตรและรูปน้องที่ส่งไว้แล้ว ไม่ต้องแนบใหม่')+'</p>';
+      if(!media.sign) h += '<p class="rev-miss">ต้องเซ็นใหม่ 1 ครั้งเพื่อยืนยันข้อมูลที่แก้ กด "บันทึกการแก้ไข" ระบบจะพาไปขั้นเซ็น</p>';
+    }
+    else if(!media.id || !media.pets.length || !media.sign) h += '<p class="rev-miss">ยังแนบรูป/เซ็นไม่ครบ — กด "ส่งข้อมูล" ระบบจะพาไปขั้นที่ยังขาด</p>';
     h += '</div>';
-    h += '<div class="card"><div id="status">ตรวจสอบข้อมูลครบแล้ว กด "ส่งข้อมูล" ด้านล่างได้เลย</div>'+
+    h += '<div class="card"><div id="status">'+(editOf?'แก้ครบแล้ว กด "บันทึกการแก้ไข" ด้านล่าง':'ตรวจสอบข้อมูลครบแล้ว กด "ส่งข้อมูล" ด้านล่างได้เลย')+'</div>'+
       '<div class="line-fallback" id="lineFallback">'+
         '<p style="font-size:13px;color:var(--brown-soft);text-align:center;margin-bottom:10px;">ระบบอัตโนมัติขัดข้อง — เราคัดลอกสรุปให้แล้ว กรุณาวางในแชท LINE เพื่อยืนยัน</p>'+
         '<button class="line-btn" id="lineBtn">📋 วางใน LINE @perfectbkk</button></div>'+
@@ -679,8 +692,8 @@
     // footer
     var foot = $('footnav'); foot.classList.toggle('single', cur===0);
     var next = $('btnNext');
-    if(s==='review'){next.textContent='ส่งข้อมูล ✓';next.classList.add('submit');}
-    else{next.textContent='ถัดไป ›';next.classList.remove('submit');}
+    if(s==='review'){next.textContent=editOf?'บันทึกการแก้ไข ✓':'ส่งข้อมูล ✓';next.classList.add('submit');}
+    else{next.textContent=editOf?'เสร็จแล้ว ›':'ถัดไป ›';next.classList.remove('submit');}
 
     wireScreen(s);
   }
@@ -798,6 +811,7 @@
     else if(s==='docs') need=REQ.docs;
     else if(s==='sign') need=REQ.sign;
     else return true;
+    if(editOf) need = need.filter(function(k){ return ['idcard','idPhoto','petPhotos'].indexOf(k)<0; }); // ว่าง = ใช้ของเดิม
     readCurrent();
     var firstBad=null;
     // clear
@@ -826,6 +840,12 @@
   // ═══════ NAV ═══════
   $('btnNext').onclick = function(){
     var s = screens()[cur];
+    if(s==='review' && editOf){
+      // แก้ไข: ข้ามไปมาได้อิสระ จึงตรวจทุกขั้นก่อนส่ง
+      var all = screens();
+      for(var i=0;i<all.length-1;i++){ cur=i; render(); if(!validate(all[i])) return; }
+      cur = all.length-1; render(); submit(); return;
+    }
     if(s==='review'){
       // กลับมาจากร่าง (รูป/ลายเซ็นไม่ถูกเก็บในร่าง) → พากลับไปขั้นที่ยังขาด
       var miss = !consent.agreed||!consent.pdpa ? 'consent' : (!media.id||!media.pets.length) ? 'docs' : !media.sign ? 'sign' : '';
@@ -834,14 +854,20 @@
     }
     if(!validate(s)) return;
     readCurrent(); save();
-    cur = Math.min(cur+1, screens().length-1); render();
+    cur = editOf ? screens().length-1 : Math.min(cur+1, screens().length-1); render();
   };
-  $('btnBack').onclick = function(){ readCurrent(); save(); if(cur>0){cur--;render();} else {started=false;render();} };
+  $('btnBack').onclick = function(){
+    if(editOf){ // ย้อนกลับ = กลับหน้าตรวจทาน · ย้อนจากหน้าตรวจทาน = เลิกแก้
+      if(screens()[cur]!=='review'){ readCurrent(); cur=screens().length-1; render(); }
+      else if(confirm('ออกโดยไม่บันทึกการแก้ไข?')) location.reload();
+      return;
+    } readCurrent(); save(); if(cur>0){cur--;render();} else {started=false;render();} };
 
   // ═══════ AUTOSAVE (ยกเว้นเลขบัตร) ═══════
   var saveTimer=null;
-  function scheduleSave(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(function(){readCurrent();save();showToast();},600); }
+  function scheduleSave(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(function(){readCurrent();if(!editOf){save();showToast();}},600); }
   function save(){
+    if(editOf) return; // ร่างเป็นของใบใหม่เท่านั้น
     try{
       var o={}; for(var k in owner) if(k!=='idcard') o[k]=owner[k];
       localStorage.setItem(DRAFT_KEY, JSON.stringify({owner:o,stay:stay,consent:consent,pets:pets,cur:cur,started:started,ts:Date.now()}));
@@ -858,7 +884,32 @@
       return true;
     }catch(e){return false;}
   }
-  function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+  function clearDraft(){if(editOf)return;try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+  function todayLocal(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function saveSent(ref){
+    var id = editOf || sentId; if(!id) return;
+    try{
+      var o={}; for(var k in owner) if(k!=='idcard') o[k]=owner[k];
+      localStorage.setItem(SENT_KEY, JSON.stringify({id:id,ref:ref,owner:o,stay:stay,pets:pets,consent:consent}));
+    }catch(e){}
+  }
+  function loadSent(){
+    try{
+      var d=JSON.parse(localStorage.getItem(SENT_KEY)); if(!d) return null;
+      if(!d.id || !d.stay || !d.pets || !(d.stay.checkin>=todayLocal())){ localStorage.removeItem(SENT_KEY); return null; }
+      return d;
+    }catch(e){return null;}
+  }
+  function startEdit(d){
+    var k;
+    for(k in owner) if(k!=='idcard') owner[k]=d.owner[k]||'';
+    for(k in stay) stay[k]=d.stay[k]||'';
+    pets = d.pets.map(function(p){ var b=blankPet(); for(var x in p) b[x]=p[x]; return b; });
+    consent = {agreed:!!d.consent.agreed, pdpa:!!d.consent.pdpa, signName:d.consent.signName||''};
+    media = {id:'', pets:[], sign:'', signedAt:''}; // รูปว่าง = ใช้รูปเดิม · ลายเซ็นต้องเซ็นใหม่ให้ตรงกับข้อมูลที่แก้
+    editOf = d.id; editRef = d.ref||''; payloadRef = null; sentInternal = false;
+    started = true; cur = screens().length-1; $('btnNext').disabled = false; render();
+  }
   var toastTimer=null;
   function showToast(){var t=$('draftToast');t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1400);}
 
@@ -955,12 +1006,12 @@
     var p = function(n){ return (n<10?'0':'')+n; };
     return 'PPH-'+p(d.getFullYear()%100)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
   }
-  var payloadRef = null;
+  var payloadRef = null, editRef = '';
   function buildPayload(){
     // ชื่อผู้ลงนาม = ชื่อเจ้าของ (มีลายเซ็นจริงแทนช่องพิมพ์ชื่อแล้ว) · Apps Script ยังอ่าน signName เหมือนเดิม
     consent.signName = owner.fullname;
     consent.signedAt = media.signedAt;
-    return { type:'checkin', ref:makeRef(), submittedAt:new Date().toLocaleString('th-TH'),
+    return { type:'checkin', ref:(editOf&&editRef)||makeRef(), submittedAt:new Date().toLocaleString('th-TH')+(editOf?' (แก้ไขข้อมูล)':''),
       bookingId:BOOKING_ID, owner:owner, stay:stay, consent:consent, pets:pets };
   }
   function summaryForLine(){
@@ -999,22 +1050,27 @@
     });
   }
   function renderSuccess(regId){
+    saveSent(regId);
+    var wasEdit = !!editOf, sent = loadSent();
     $('progMeta').hidden=true; $('progTrack').hidden=true; $('footnav').hidden=true;
     $('progFill').style.width='100%';
     $('screen').innerHTML='<div class="success">'+
       '<div class="tick">✓</div>'+
-      '<h1>ส่งข้อมูลเรียบร้อย!</h1>'+
+      '<h1>'+(wasEdit?'บันทึกการแก้ไขแล้ว':'ส่งข้อมูลเรียบร้อย!')+'</h1>'+
       '<p>ขอบคุณที่ไว้วางใจให้ Perfect Pet House ดูแลน้องๆ วันเข้าพักพาน้องมาส่งได้เลย ไม่ต้องกรอกหรือเซ็นเอกสารที่ร้านอีก</p>'+
       (regId?'<span class="reg">รหัสลงทะเบียน: '+esc(regId)+'</span>':'')+
-      '<ul class="done-list">'+
+      (wasEdit?'':'<ul class="done-list">'+
         '<li><svg><use href="#i-check"/></svg>ข้อมูลน้อง '+pets.length+' ตัว</li>'+
         '<li><svg><use href="#i-check"/></svg>ยอมรับกฎระเบียบ + เซ็นรับทราบแล้ว</li>'+
         '<li><svg><use href="#i-check"/></svg>แนบบัตรประชาชน + รูปน้อง '+media.pets.length+' รูป</li>'+
-      '</ul>'+
+      '</ul>')+
       (owner.email?'<p style="margin-top:14px;">📧 เราส่งอีเมลยืนยันไปที่ '+esc(owner.email)+' แล้ว</p>':'')+
-      '<p style="margin-top:6px;font-size:13px;">หากต้องแก้ไขข้อมูล ทักได้ที่ LINE @perfectbkk</p>'+
+      (sent?'<button class="btn-start" id="editSentBtn" style="background:#fff;color:var(--orange-dark);border:1.5px solid var(--orange-dark);box-shadow:none">แก้ไขข้อมูล</button>'+
+        '<p style="margin-top:10px;font-size:13px;">กรอกผิดแก้ได้เองจนถึงวันเข้าพัก โดยเปิดหน้านี้ด้วยเครื่องเดิม หรือทัก LINE @perfectbkk</p>'
+        :'<p style="margin-top:6px;font-size:13px;">หากต้องแก้ไขข้อมูล ทักได้ที่ LINE @perfectbkk</p>')+
       '<a class="home-btn" href="/">กลับสู่หน้าแรก ›</a>'+
       '</div>';
+    if(sent) $('editSentBtn').onclick = function(){ startEdit(sent); };
     window.scrollTo(0,0);
   }
 
