@@ -687,7 +687,7 @@ function step3(){
   });
   if(S.service==='stay'){
     h+='<div class="addon'+(S.dcOn?' on open':'')+'"><input type="checkbox" id="addc" data-dc'+(S.dcOn?' checked':'')+'>'+
-      '<label for="addc"><div class="nm">Day Care วันเช็คเอาท์</div><div class="pr">รับน้องกลับหลัง 14:30 น. (ไม่เกิน 20:00 น.) · คิดเหมาวันตามน้ำหนักน้อง</div></label></div>';
+      '<label for="addc"><div class="nm">Day Care วันเช็คเอาท์</div><div class="pr">รับน้องกลับหลัง 14:30 น. (ไม่เกิน 20:00 น.) · คิด Day Care รายชั่วโมงนับจาก 14:00 น. · 19:00–20:00 น. เพิ่มชั่วโมงละ 100 บาท/ตัว · ยอดประเมินใช้ราคาเหมาวันตามน้ำหนักไว้ก่อน คิดจริงตามเวลารับ</div></label></div>';
     if(S.dcOn){
       h+='<div class="addon-more">';
       petTypes().forEach(function(p){
