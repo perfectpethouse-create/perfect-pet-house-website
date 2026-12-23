@@ -307,7 +307,7 @@
   .ezf-alt{text-align:center;font-size:13.5px;color:var(--brown-soft);margin-top:14px;}
   .ezf-alt a{color:var(--water-dark);font-weight:600;}
   /* round selector buttons */
-  .ez-rounds{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .ez-rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
   .ezr{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border:2px solid #E7D6C5;border-radius:14px;
     background:#FFFDFB;color:var(--brown);font-family:'Inter','Noto Sans Thai',sans-serif;cursor:pointer;transition:.15s;text-align:center;line-height:1.25;}
   .ezr b{font-size:15px;font-weight:600;}
@@ -491,14 +491,13 @@
     </div>
     <div class="stat-pills">
       <div class="stat-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2h5"/></svg>รอบละ 50 นาที</div>
-      <div class="stat-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>วันละ 4 รอบ (บ่าย–เย็น)</div>
+      <div class="stat-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>วันละ 3 รอบ (บ่าย–เย็น)</div>
       <div class="stat-pill"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/></svg>พี่เลี้ยง 1 : น้อง 3</div>
     </div>
     <div class="rounds-strip">
       <span class="rt">รอบ 1 · 15:00–15:50</span>
       <span class="rt">รอบ 2 · 16:00–16:50</span>
       <span class="rt">รอบ 3 · 18:00–18:50</span>
-      <span class="rt">รอบ 4 · 19:00–19:50</span>
     </div>
     <div class="steps">
       <div class="step"><span class="num">1</span><div class="clock">จองล่วงหน้า</div><h4>Booking</h4><p>ทาง LINE OA เลือกรอบ แจ้งขนาด/สายพันธุ์น้อง</p></div>
@@ -562,7 +561,6 @@
           <button type="button" class="ezr" data-t="15:00"><b>รอบ 1</b><span class="ezr-t">15:00–15:50</span><span class="ezr-st"></span></button>
           <button type="button" class="ezr" data-t="16:00"><b>รอบ 2</b><span class="ezr-t">16:00–16:50</span><span class="ezr-st"></span></button>
           <button type="button" class="ezr" data-t="18:00"><b>รอบ 3</b><span class="ezr-t">18:00–18:50</span><span class="ezr-st"></span></button>
-          <button type="button" class="ezr" data-t="19:00"><b>รอบ 4</b><span class="ezr-t">19:00–19:50</span><span class="ezr-st"></span></button>
         </div>
         <p class="ez-rounds-note" id="bkRoundsNote">เลือกวันที่ก่อน เพื่อเช็กรอบที่ยังว่าง</p>
         <input type="hidden" id="bkTime">
