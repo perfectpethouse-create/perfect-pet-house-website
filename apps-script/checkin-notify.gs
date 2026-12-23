@@ -223,7 +223,7 @@ function sendCustomerEmail(data) {
     '\n\n──────────────\n' +
     'หากข้อมูลข้างต้นไม่ถูกต้อง กรุณาแจ้งทีมงานทาง LINE @perfectbkk ได้เลยค่ะ\n\n' +
     'Perfect Pet House · วัชรพล–รามอินทรา\n' +
-    'โทร 082-320-2807 · LINE @perfectbkk · เปิดทุกวัน 9:00–20:00 น.';
+    'โทร 082-320-2807 · LINE @perfectbkk · เปิดทุกวัน 9:00–19:00 น.';
   MailApp.sendEmail({ to: email, subject: subject, body: body, name: 'Perfect Pet House' });
   return true;
 }

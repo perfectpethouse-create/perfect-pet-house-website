@@ -618,7 +618,7 @@ function step1(){
   '<h1 class="t">จองที่พักให้น้อง</h1><p class="sub">เช็คห้องว่างได้ทันที ไม่ต้องรอแชทถามทีละข้อ</p>'+
   '<div class="grp"><span class="lbl">บริการ</span><div class="seg">'+
     '<button type="button" data-set="service" data-v="stay" aria-pressed="'+stay+'">ฝากค้างคืน<small>โรงแรมสัตว์เลี้ยง</small></button>'+
-    '<button type="button" data-set="service" data-v="daycare" aria-pressed="'+(!stay)+'">Day Care<small>9:00–20:00 น. ไม่ค้างคืน</small></button></div></div>'+
+    '<button type="button" data-set="service" data-v="daycare" aria-pressed="'+(!stay)+'">Day Care<small>9:00–19:00 น. ไม่ค้างคืน</small></button></div></div>'+
   '<div class="grp"><span class="lbl">น้องที่มาด้วย</span>'+petStepper('dog')+petStepper('cat')+
     '<p class="hint" style="margin-top:0">มีทั้งสุนัขและแมว จองรวมในใบเดียวได้เลย</p></div>'+
   (stay ?
@@ -629,7 +629,7 @@ function step1(){
     '<div class="grp"><label class="lbl" for="dd">วันที่</label><input class="field" type="date" id="dd" data-k="date" min="'+t+'" value="'+S.date+'">'+err('date')+'</div>'
   )+
   '<div class="grp"><label class="lbl" for="ar">เวลาที่จะพาน้องมาถึง</label><select class="field" id="ar" data-k="arrive">'+arriveOpts()+'</select>'+
-    '<p class="hint">'+(stay?'เช็คอินได้ 9:00–18:00 น. · ตัดรอบเช็คเอาท์ 14:00 น.':'รับ 9:00 น. · รับกลับไม่เกิน 20:00 น.')+'</p></div>'+
+    '<p class="hint">'+(stay?'เช็คอินได้ 9:00–18:00 น. · ตัดรอบเช็คเอาท์ 14:00 น.':'รับ 9:00 น. · รับกลับภายใน 19:00 น. · ไม่อนุญาตเช็คเอาท์หลัง 20:00 น.')+'</p></div>'+
   '<div class="note"><span>ห้องว่างดึงจากปฏิทินจริงของร้าน — กดถัดไปเพื่อดูว่าวันนี้เหลือห้องไหนบ้าง</span></div>'+
   '<p class="hint" style="text-align:center;margin-top:16px">จองอาบน้ำตัดขน? <a href="/groom.html">ไปหน้าจองคิว Grooming</a></p>';
 }
@@ -652,7 +652,7 @@ function roomCard(rt,p){
 function step2(){
   var types=petTypes(), mixed=isMixed();
   if(S.service==='daycare'){
-    var h2=backBtn()+progress()+'<h1 class="t">Day Care '+thDate(S.date)+'</h1><p class="sub">9:00–20:00 น. · ดูแลใกล้ชิด · อัปเดตรูประหว่างวัน · เลือกไซส์ตามน้ำหนักน้องแต่ละตัว</p>'+
+    var h2=backBtn()+progress()+'<h1 class="t">Day Care '+thDate(S.date)+'</h1><p class="sub">9:00–19:00 น. · ดูแลใกล้ชิด · อัปเดตรูประหว่างวัน · เลือกไซส์ตามน้ำหนักน้องแต่ละตัว</p>'+
       (LIVE?'':'<div class="note warn" style="margin-bottom:14px">ตอนนี้เช็คที่ว่างอัตโนมัติไม่ได้ — ส่งคำขอได้ตามปกติ ร้านจะยืนยันทาง LINE</div>');
     types.forEach(function(p){ h2+=sizeHead('dc',p)+sizeChips('dc',p)+err('dc_'+p); });
     if(S.errors.room) h2+='<div class="note warn" style="margin-top:14px">'+esc(S.errors.room)+' หรือทัก LINE '+LINE_OA+' เผื่อมีคิวว่าง</div>';

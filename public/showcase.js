@@ -40,7 +40,7 @@
   var AMENITIES=[['cam','CCTV 24 ชม.'],['snow','แอร์เย็น 24 ชม.'],['photo','อัปเดตรูปทุกวัน'],['bed','เตียงนุ่มสะอาด']];
   var POLICY=[
     'เช็คอิน 9:00–18:00 น. · เช็คเอาท์ภายใน 14:00 น.',
-    'เช็คเอาท์ 14:00–20:00 น. คิดเป็นค่า Day Care · 20:00–21:00 น. เพิ่มชั่วโมงละ 100 บาท/ตัว',
+    'เช็คเอาท์ 14:00–19:00 น. คิดเป็นค่า Day Care · 19:00–20:00 น. เพิ่มชั่วโมงละ 100 บาท/ตัว',
     'มัดจำ 50% เพื่อยืนยันการจอง · ส่วนที่เหลือชำระวันเข้าพัก',
     'ไม่รับน้องที่ยังไม่ได้ฉีดวัคซีน ป่วย หรือมีโรคติดต่อ'
   ];
@@ -65,7 +65,7 @@
       '<div class="rs-body">'+
         '<div class="rs-id"><div class="rs-avatar"><img src="'+imgBase+'logo-mark.png" alt=""></div>'+
           '<div><h3 class="rs-name">'+r.name+'</h3>'+
-          '<p class="rs-handle"><span>@perfectbkk</span><span class="rs-hours"><span class="rs-open" aria-hidden="true"></span>เปิดทุกวัน 9:00–20:00</span></p></div></div>'+
+          '<p class="rs-handle"><span>@perfectbkk</span><span class="rs-hours"><span class="rs-open" aria-hidden="true"></span>เปิดทุกวัน 9:00–19:00</span></p></div></div>'+
         '<p class="rs-bio">ห้องพัก'+r.petTh+' ขนาด '+r.size+(r.sizeNote?' ('+r.sizeNote+')':'')+' · ทุกห้องสะอาด ปลอดภัย พร้อม CCTV และแอร์เย็นตลอด 24 ชม.</p>'+
         '<p class="rs-loc">'+svg('pin')+'วัชรพล–รามอินทรา, กรุงเทพฯ</p>'+
         '<div class="rs-stats">'+

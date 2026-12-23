@@ -130,7 +130,7 @@ function sendCustomerEmail(b) {
     '── สรุปคำขอจอง ──\n' + bookingText(b) + '\n\n' +
     'หมายเหตุ: อีเมลนี้ยืนยันว่า "ได้รับคำขอ" แล้ว คิวจะสมบูรณ์เมื่อทีมงานติดต่อยืนยันอีกครั้งค่ะ\n\n' +
     'Perfect Pet House · วัชรพล–รามอินทรา\n' +
-    'โทร 082-320-2807 · LINE @perfectbkk · เปิดทุกวัน 9:00–20:00 น.';
+    'โทร 082-320-2807 · LINE @perfectbkk · เปิดทุกวัน 9:00–19:00 น.';
   MailApp.sendEmail({ to: b.email, subject: subject, body: body, name: 'Perfect Pet House' });
   return true;
 }

@@ -611,14 +611,14 @@
       <h4>นโยบายเช็คอิน / เช็คเอาท์ / มัดจำ</h4>
       <ul>
         <li>เช็คอิน 9:00–18:00 น. · ตัดรอบเช็คเอาท์ 14:00 น.</li>
-        <li>Late check-out 14:00–20:00 น. คิดเป็นค่าบริการ Day Care / 20:00–21:00 น. คิดเพิ่มชั่วโมงละ 100 บาทต่อตัว (เศษชั่วโมงคิดเป็น 1 ชั่วโมง)</li>
-        <li>ไม่รับเช็คอิน/เช็คเอาท์ก่อน 9:00 น. และหลัง 20:00 น.</li>
+        <li>Late check-out 14:00–19:00 น. คิดเป็นค่าบริการ Day Care / 19:00–20:00 น. คิดเพิ่มชั่วโมงละ 100 บาทต่อตัว (เศษชั่วโมงคิดเป็น 1 ชั่วโมง)</li>
+        <li>ไม่รับเช็คอิน/เช็คเอาท์ก่อน 9:00 น. · ไม่อนุญาตเช็คเอาท์หลัง 20:00 น.</li>
         <li>ฝากค้างคืน: มัดจำ 50% เพื่อยืนยันการจอง ชำระส่วนที่เหลืออีก 50% ในวันนำสัตว์เข้าพัก</li>
         <li>Day Care: ชำระเต็มจำนวนเพื่อยืนยันการจอง</li>
       </ul>
     </div>
 
-    <p class="table-caption" style="margin-top:46px;">บริการรับฝากระหว่างวัน (Day Care 9:00–20:00 น. ไม่พักค้างคืน)</p>
+    <p class="table-caption" style="margin-top:46px;">บริการรับฝากระหว่างวัน (Day Care 9:00–19:00 น. ไม่พักค้างคืน)</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>ขนาด (สุนัข)</th><th>3 ชม.แรก</th><th>เพิ่ม/ชม.</th><th>เหมาเต็มวัน</th></tr></thead>
@@ -641,7 +641,7 @@
         </tbody>
       </table>
     </div>
-    <p class="addon-note">เช็คเอาท์หลัง Day Care: 20:00–21:00 น. · สอบถามเพิ่มเติมทัก <a href="https://line.me/R/ti/p/@perfectbkk">LINE @perfectbkk</a></p>
+    <p class="addon-note">เศษของชั่วโมงคิดเป็น 1 ชั่วโมง · เช็คเอาท์หลัง Day Care: 19:00–20:00 น. คิดเพิ่มชั่วโมงละ 100 บาทต่อตัว · ไม่อนุญาตเช็คเอาท์หลัง 20:00 น. · สอบถามเพิ่มเติมทัก <a href="https://line.me/R/ti/p/@perfectbkk">LINE @perfectbkk</a></p>
   </div>
 </section>
 
@@ -1437,14 +1437,14 @@
     var form = document.getElementById('bookingForm');
     if(!form) return;
 
-    // เติมช่วงเวลาตามบริการ (โรงแรม 9-18, อาบน้ำตัดขน 10-19, อื่นๆ 9-20)
+    // เติมช่วงเวลาตามบริการ (โรงแรม 9-18, อาบน้ำตัดขน 10-19, อื่นๆ 9-19)
     var timeSel = document.getElementById('bkTime');
     var serviceSel = document.getElementById('bkService');
     var timeNote = document.getElementById('bkTimeNote');
     function fillTimes(){
       if(!timeSel) return;
       var s = serviceSel ? serviceSel.value : '';
-      var start = 9, end = 20, label = 'ร้านเปิด 9:00–20:00 น.';
+      var start = 9, end = 19, label = 'ร้านเปิด 9:00–19:00 น.';
       if(s.indexOf('ฝากเลี้ยง') === 0 || s.indexOf('Day Care') === 0){ start = 9; end = 18; label = 'บริการโรงแรม รับเข้า 9:00–18:00 น.'; }
       else if(s.indexOf('อาบน้ำ') === 0){ start = 10; end = 19; label = 'บริการอาบน้ำตัดขน 10:00–19:00 น.'; }
       else if(s.indexOf('ฝากเลี้ยง + อาบน้ำ') > -1){ start = 10; end = 18; label = 'ฝากเลี้ยง+อาบน้ำตัดขน 10:00–18:00 น.'; }
@@ -1631,7 +1631,7 @@
         </div>
         <div class="contact-item">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <div><h4>เวลาเปิดให้บริการ</h4><p>ทุกวัน 9:00–20:00 น.</p></div>
+          <div><h4>เวลาเปิดให้บริการ</h4><p>ทุกวัน 9:00–19:00 น.</p></div>
         </div>
       </div>
 
@@ -1870,7 +1870,7 @@
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 </script>
-<script src="showcase.js?v=65db1f0c"></script>
+<script src="showcase.js?v=hrs1900"></script>
 <script src="fw.js?v=6df38ea1"></script>
 </body>
 </html>
