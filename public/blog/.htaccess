@@ -1,0 +1,7 @@
+# ให้แอปหลังร้าน (สตูดิโอคอนเทนต์) อ่านบทความไปทำโพสต์ได้ — บทความเป็นหน้าสาธารณะอยู่แล้ว ไม่มีข้อมูลลูกค้า
+# ใช้เฉพาะโฟลเดอร์ blog และเฉพาะโดเมนของแอปเท่านั้น
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Access-Control-Allow-Origin "https://perfectpethouse-create.github.io"
+  </FilesMatch>
+</IfModule>
