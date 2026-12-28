@@ -97,6 +97,10 @@
   .opt-pill.sel .dot::after{content:'';width:8px;height:8px;border-radius:inherit;background:#fff;}
   .opt-other-txt{margin-top:8px;}
   .opt-other-txt[hidden]{display:none;}
+  .feed-row{margin-bottom:10px;}
+  .feed-row > span{display:block;font-size:13px;margin-bottom:5px;}
+  .feed-row .opts{flex-direction:row;}
+  .feed-row .opt-pill{flex:1;width:auto;}
 
   /* ── Pet header + actions ── */
   .pet-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--orange),var(--orange-dark));
@@ -316,7 +320,8 @@
     temperament:['เชื่องและเป็นมิตร / Friendly','ขี้อาย/ตกใจง่าย / Shy','ชอบเล่น / Playful','เฉื่อยชา / Calm','ก้าวร้าว / Aggressive','ไม่แน่นอน / Unpredictable'],
     socialize:['เข้ากันได้ดี / Gets Along Well','พอทนได้ / Tolerates','ไม่ชอบสัตว์อื่น / Dislikes Others'],
     behaviors:['เห่า/ร้องมาก / Excessive Barking','ชอบขุดคุ้ย / Digging','พยายามหนี / Escape Artist','กลัวเสียงดัง / Noise Phobia','แยกตัวไม่ได้ / Separation Anxiety','ชอบกินสิ่งของ / Chews Non-food'],
-    meals:['1 มื้อ / 1 Meal','2 มื้อ / 2 Meals','3 มื้อ / 3 Meals','ให้ตลอดวัน / Free Feeding'],
+    meals:['2 มื้อ / 2 Meals','3 มื้อ / 3 Meals','4 มื้อ / 4 Meals'],
+    feedAM:['08:00','09:00'], feedPM:['17:00','18:00'],
     allergyFlag:['ไม่มี / None','มี (โปรดระบุ) / Yes'],
     room:['ห้อง Cozy','ห้อง Deluxe','ห้อง VIP'],
     items:['อาหาร / Food','ขนม / Treats','ยา / Medication','ของเล่น / Toys','ที่นอน / Bedding','เสื้อผ้า / Clothing','อุปกรณ์พิเศษ / Special Equipment']
@@ -385,6 +390,26 @@
   function otherValueOf(val,options,multi){
     if(multi){ var extra=(val||[]).filter(function(v){return options.indexOf(v)<0;}); return extra.join(', '); }
     return (val && options.indexOf(val)<0) ? val : '';
+  }
+
+  // เวลาให้อาหารเก็บเป็นข้อความช่องเดียว เช่น "08:00, 12:00, 17:00" → แอปร้าน/อีเมล/ใบเก่าใช้ต่อได้เลย
+  function splitFeed(v){
+    var t = String(v||'').split(/\s*,\s*/).filter(Boolean);
+    var take = function(opts){ for(var i=0;i<t.length;i++) if(opts.indexOf(t[i])>=0) return t.splice(i,1)[0]; return ''; };
+    var am = take(OPT.feedAM), pm = take(OPT.feedPM);
+    return {am:am, pm:pm, more:t.join(', ')};
+  }
+  function joinFeed(am,more,pm){ // เรียงตามเวลาแรกที่เจอ · ข้อความที่ไม่มีเวลาไว้ท้าย
+    var at = function(x){ var m=x.match(/(\d{1,2})[:.]\d{2}/); return m ? +m[1] : 99; };
+    return [am,more,pm].filter(Boolean).sort(function(a,b){ return at(a)-at(b); }).join(', ');
+  }
+  function feedPicker(v){
+    var f = splitFeed(v);
+    var row = function(th,en,name,val){ return '<div class="feed-row"><span>'+lbl(th,en)+'</span>'+
+      pills(name,val,OPT[name],false,false).replace('<div ','<div data-clear="1" ')+'</div>'; };
+    return row('ช่วงเช้า','Morning','feedAM',f.am) + row('ช่วงเย็น','Evening','feedPM',f.pm) +
+      '<div class="feed-row"><span>'+lbl('เวลาอื่น / มื้อที่เหลือ','Other Times')+'</span>'+
+      '<input class="inp" id="feedMore" aria-label="เวลาอื่น / มื้อที่เหลือ" placeholder="เช่น 12:00" value="'+esc(f.more)+'"></div>';
   }
 
   function field(labelHtml,inner,opts){
@@ -482,8 +507,8 @@
       '</div>'+
       // 5. อาหาร
       '<div class="card"><h2><span class="ic-badge">🍽️</span>อาหาร & โภชนาการ</h2><div class="sub">Feeding & Nutrition</div>'+
-        field(lbl('จำนวนมื้อต่อวัน','Meals Per Day'), pills('meals',p.meals,OPT.meals,false,false), {key:'meals',req:1}) +
-        field(lbl('เวลาให้อาหาร','Feeding Schedule'), inp('feedTime',p.feedTime,'text','เช่น 09:00, 18:00'), {key:'feedTime'}) +
+        field(lbl('จำนวนมื้อต่อวัน','Meals Per Day'), pills('meals',p.meals,OPT.meals,false,true), {key:'meals',req:1,hint:'นอกเหนือจากนี้ เลือก "อื่นๆ" แล้วพิมพ์ระบุได้'}) +
+        field(lbl('เวลาให้อาหาร','Feeding Schedule'), feedPicker(p.feedTime), {key:'feedTime',hint:'ให้อาหารตามรอบของโรงแรม · 3–4 มื้อ หรือต้องการเวลาอื่น พิมพ์ระบุเพิ่มได้ · ร้านปิด 19:00 น.'}) +
         field(lbl('ปริมาณอาหารต่อมื้อ','Amount Per Meal'), inp('amount',p.amount), {key:'amount'}) +
         field(lbl('มีอาหารที่แพ้/ห้ามกินไหม','Food Allergies'), pills('allergyFlag',p.allergyFlag,OPT.allergyFlag,false,false), {key:'allergyFlag',req:1}) +
         field(lbl('ระบุอาหารที่แพ้/ห้ามกิน','List Allergies'), ta('allergyList',p.allergyList,'ระบุถ้าเลือก "มี"'), {key:'allergyList'}) +
@@ -638,7 +663,7 @@
         revRow('ห้อง', p.room||'-') +
         revRow('วัคซีน', (p.vaccine||'-')) +
         revRow('สุขภาพ', (p.health||'-')+(p.disease?' · '+p.disease:'')) +
-        revRow('อาหาร', [p.meals,p.allergyFlag&&p.allergyFlag.indexOf('มี')===0?('แพ้: '+p.allergyList):''].filter(Boolean).join(' · ')) +
+        revRow('อาหาร', [p.meals,p.feedTime,p.allergyFlag&&p.allergyFlag.indexOf('มี')===0?('แพ้: '+p.allergyList):''].filter(Boolean).join(' · ')) +
         '</div>';
     });
     h += '<button class="add-pet-btn" id="addPetReview">➕ เพิ่มสัตว์เลี้ยงอีกตัว</button>';
@@ -706,6 +731,7 @@
         pill.addEventListener('click', function(e){
           e.preventDefault();
           if(multi){ pill.classList.toggle('sel'); pill.querySelector('input').checked = pill.classList.contains('sel'); }
+          else if(grp.hasAttribute('data-clear') && pill.classList.contains('sel')){ pill.classList.remove('sel'); pill.querySelector('input').checked=false; }
           else{ grp.querySelectorAll('.opt-pill').forEach(function(x){x.classList.remove('sel');x.querySelector('input').checked=false;});
                 pill.classList.add('sel'); pill.querySelector('input').checked=true; }
           // toggle "other" textbox
@@ -774,6 +800,8 @@
   }
   function readPet(i){
     var p=pets[i]; readInto(p);
+    var fg=function(n){ return readGroup($('screen').querySelector('.opts[data-group="'+n+'"]')); };
+    p.feedTime = joinFeed(fg('feedAM'), $('feedMore').value.trim(), fg('feedPM'));
     // ensure arrays for multi
     ['temperament','behaviors','items'].forEach(function(k){ var grp=$('screen').querySelector('.opts[data-group="'+k+'"]'); if(grp)p[k]=readGroup(grp,true); });
   }
